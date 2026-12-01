@@ -70,7 +70,9 @@ VITE_CONTACT_EMAIL=invoices@cambridgebg.com   # mailto target on the landing pag
 
 # ---- Anthropic ----
 ANTHROPIC_API_KEY=<your key>
-EXTRACTION_MODEL=claude-sonnet-4-5
+# Existing Sonnet 4.5 alias and 20250929 snapshot pins migrate automatically.
+# Other explicit model IDs are kept as configured.
+EXTRACTION_MODEL=claude-sonnet-5-5
 
 # ---- Cloudflare R2 ----
 R2_ACCOUNT_ID=<account id>

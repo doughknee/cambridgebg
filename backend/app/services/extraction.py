@@ -373,6 +373,9 @@ async def _call_claude(page_images: list[tuple[int, int, bytes]]) -> dict[str, A
 
     resp = await client.messages.create(
         model=settings.extraction_model,
+        # Preserve the output budget for invoice JSON on this single-turn, tool-free call.
+        extra_body={"thinking": {"type": "between_tools"}, "output_config": {"effort": "high"}}
+        if settings.extraction_model == "claude-sonnet-5-5" else None,
         max_tokens=MAX_TOKENS,
         messages=[{"role": "user", "content": content}],
     )

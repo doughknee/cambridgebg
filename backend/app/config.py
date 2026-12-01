@@ -3,7 +3,10 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_EXTRACTION_MODEL = "claude-sonnet-5-5"
 
 
 class Settings(BaseSettings):
@@ -36,7 +39,14 @@ class Settings(BaseSettings):
 
     # Anthropic
     anthropic_api_key: str = ""
-    extraction_model: str = "claude-sonnet-4-5"
+    extraction_model: str = DEFAULT_EXTRACTION_MODEL
+
+    @field_validator("extraction_model")
+    @classmethod
+    def migrate_retired_model(cls, value: str) -> str:
+        if value in {"claude-sonnet-4-5", "claude-sonnet-4-5-20250929"}:
+            return DEFAULT_EXTRACTION_MODEL
+        return value
 
     # OpenAI fallback
     openai_api_key: str = ""

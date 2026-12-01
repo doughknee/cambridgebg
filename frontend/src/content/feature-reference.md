@@ -39,7 +39,7 @@ lead/accounting; member = project managers.
 - Backend: Python, FastAPI (async), SQLAlchemy 2, PostgreSQL 16, Alembic migrations.
 - Frontend: React 19, Vite, Tailwind v4, TanStack Router and Query, Motion.
 - Auth: self-hosted Logto (OpenID Connect). The API verifies every request's bearer token against Logto's signing keys, issuer and audience.
-- Extraction: Anthropic Claude (`claude-sonnet-4-5` by default) with vision; OpenAI `gpt-4o` as an optional fallback.
+- Extraction: Anthropic Claude (`claude-sonnet-5-5` by default) with vision; OpenAI `gpt-4o` as an optional fallback.
 - Files: Cloudflare R2 (S3-compatible). PDFs are never served from a public URL; the backend issues 15-minute signed links or proxies the bytes itself.
 - Email: Resend (inbound webhook and outbound transactional mail). A Postmark inbound endpoint still exists from an earlier cutover.
 - Hosting: Docker Compose on Coolify (four containers: postgres, logto, backend, frontend). No Redis, no Celery, no queue service; background work runs inside the API process.
@@ -117,7 +117,7 @@ swapped back without a deploy.
 
 ### 4.2 Providers, retries, fallback
 
-- Primary: Anthropic Claude, model configurable (`EXTRACTION_MODEL`, default `claude-sonnet-4-5`), output cap 16,384 tokens.
+- Primary: Anthropic Claude, model configurable (`EXTRACTION_MODEL`, default `claude-sonnet-5-5`), output cap 16,384 tokens.
 - Fallback: OpenAI (`OPENAI_EXTRACTION_MODEL`, default `gpt-4o`) if an OpenAI key is configured.
 - Each provider gets up to **3 attempts with exponential backoff** (1s, 2s) on transient errors (rate limits, timeouts, connection errors, 5xx). Non-transient errors fail immediately. If every provider is exhausted the invoice becomes `extraction_failed` with the combined error message.
 - The response must be JSON. A repair pass fixes the one recurring model habit of writing arithmetic (`"tax_cents": 7.33 + 54.12`) by evaluating it and converting dollars to cents.

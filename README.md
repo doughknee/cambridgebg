@@ -10,7 +10,7 @@ the PDF attached and the project tagged.
 - **Backend**: FastAPI (async), SQLAlchemy 2.x, PostgreSQL 16, Alembic
 - **Frontend**: React 19 + Vite, Tailwind v4, TanStack Router/Query, Motion
 - **Auth**: [Logto](https://logto.io) (self-hosted in the compose stack)
-- **Extraction**: Anthropic Claude (`claude-sonnet-4-5`) with vision
+- **Extraction**: Anthropic Claude (`claude-sonnet-5-5`) with vision
 - **Storage**: Cloudflare R2 (S3-compatible)
 - **Email intake**: Postmark Inbound webhook
 - **Deploy**: Docker Compose on Coolify

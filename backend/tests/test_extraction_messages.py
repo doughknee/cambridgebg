@@ -6,7 +6,7 @@ import os
 
 import httpx
 import pytest
-from anthropic import AsyncAnthropic
+from anthropic import AsyncAnthropic, DefaultAsyncHttpxClient
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test.db")
 
@@ -51,6 +51,13 @@ async def test_extraction_messages_contract(monkeypatch, pin, expected):
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aRXkAAAAASUVORK5CYII="
     )
 
+    # Use the same transport types as the installed Anthropic SDK.
+    transport_api = httpx
+    if not issubclass(DefaultAsyncHttpxClient, httpx.AsyncClient):
+        import httpx2
+
+        transport_api = httpx2
+
     def respond(request):
         assert request.url.path == "/v1/messages"
         body = json.loads(request.content)
@@ -76,7 +83,7 @@ async def test_extraction_messages_contract(monkeypatch, pin, expected):
         }
         assert page["text"] == "Page 1 of 1"
         assert prompt["text"] == extraction.EXTRACTION_PROMPT
-        return httpx.Response(
+        return transport_api.Response(
             200,
             json={
                 "id": "msg_synthetic",
@@ -93,7 +100,7 @@ async def test_extraction_messages_contract(monkeypatch, pin, expected):
             },
         )
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
+    async with DefaultAsyncHttpxClient(transport=transport_api.MockTransport(respond)) as http:
         client = AsyncAnthropic(
             api_key="offline", base_url="https://synthetic.invalid", http_client=http, max_retries=0
         )
